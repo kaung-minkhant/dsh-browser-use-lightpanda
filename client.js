@@ -41,10 +41,12 @@ window.__ModuleLoader__.load({
         return () => { mounted.current = false; };
       }, []);
 
-      // Keep the field focusable while the snapshot is still loading: an unset
-      // endpoint makes decode() return undefined, which leaves status stuck at
-      // 'loading'. Only disable when the namespace is genuinely unavailable.
-      const disabled = snapshot.status === 'unavailable';
+      // Do not gate focusability on the snapshot status: with no default,
+      // an unset endpoint makes the Host omit this namespace from the
+      // settings mirror (status 'unavailable' or stuck 'loading'), which
+      // would leave the field permanently disabled. Only block while a
+      // save is in flight.
+      const disabled = phase === 'saving';
       const dirty = !disabled && draft.trim() !== (savedValue ?? '');
       const valid = ENDPOINT_PATTERN.test(draft);
 
