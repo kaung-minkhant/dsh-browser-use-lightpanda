@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Browser use (Lightpanda)",
+    "description": "Gives the agent browser tools via Playwright MCP attached to the self-hosted Lightpanda instance at http://10.43.218.223:9222. Only one Session can use the browser at a time, and screenshots are not supported."
+  }
+}
