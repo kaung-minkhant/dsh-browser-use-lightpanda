@@ -1,14 +1,22 @@
 {
   "name": "@local/dsh-browser-use-lightpanda",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Browser use via playwright-core attached to a self-hosted Lightpanda instance (in-process, no MCP server).",
-  "exports": { ".": "./index.js", "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
-  "files": ["index.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "exports": { ".": "./index.js", "./client": "./client.js", "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "inject": ["@deepseek-ai/dsh-client-ui-plugin-manager", "@deepseek-ai/dsh-client-ui-settings", "@deepseek-ai/dsh-api-remotes"],
+      "external": ["react", "@deepseek-ai/dsh-client-ui-primitives"]
+    }
+  },
   "dependencies": {
     "@deepseek-ai/dsh-browser-use": "0.2.2-rc.5",
+    "@deepseek-ai/schemastery": "~3.19.0",
     "@deepseek-ai/dsh-experimental-browser-use-runtime": "0.2.2-rc.5",
     "playwright-core": "1.63.0-alpha-2026-08-31"
   }

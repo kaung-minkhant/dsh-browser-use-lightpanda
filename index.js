@@ -3,11 +3,12 @@
  * each live Agent activation gets its own CDP connection and page through
  * the shared browser-use runtime's SessionResources. */
 
+import z from '@deepseek-ai/schemastery'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import { SessionResources } from '@deepseek-ai/dsh-experimental-browser-use-runtime'
 import { BrowserUseProviderName } from '@deepseek-ai/dsh-browser-use/brand'
 
-const ENDPOINT = 'http://10.43.218.223:9222'
+const DEFAULT_ENDPOINT = 'http://10.43.218.223:9222'
 const MAX_CONSOLE = 200
 const MAX_NETWORK = 200
 
@@ -15,7 +16,14 @@ export const name = 'browser-use-lightpanda'
 
 export const inject = ['browserUse', 'agents', 'tools']
 
-export function apply(ctx) {
+export const Config = z.object({
+  endpoint: z.string().pattern(/^https?:\/\/[^\s/]+(:\d+)?$/u)
+    .description('Lightpanda CDP endpoint URL (host:port, no path).')
+    .default(DEFAULT_ENDPOINT),
+})
+
+export function apply(ctx, config) {
+  const endpoint = config?.endpoint ?? DEFAULT_ENDPOINT
   let resources
 
   function attachListeners(state) {
@@ -43,7 +51,7 @@ export function apply(ctx) {
       exclusive: false,
       async open(_agent, signal) {
         const { chromium } = await import('playwright-core')
-        const browser = await chromium.connectOverCDP(ENDPOINT, { timeout: 10000 })
+        const browser = await chromium.connectOverCDP(endpoint, { timeout: 10000 })
         let page
         try {
           page = await browser.newPage()
