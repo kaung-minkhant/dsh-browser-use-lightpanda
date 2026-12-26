@@ -61,7 +61,7 @@ window.__ModuleLoader__.load({
             return;
           }
           setPhase('ready');
-          setMessage('Saved. The new endpoint applies to sessions started after a restart.');
+          setMessage('Saved. The plugin restarts with the new endpoint.');
         } catch {
           if (!mounted.current) return;
           setPhase('failed');
