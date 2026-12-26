@@ -21,7 +21,8 @@ export const Config = z.object({
 })
 
 export function apply(ctx, config) {
-  const endpoint = config?.endpoint
+  const raw = config?.endpoint
+  const endpoint = raw && typeof raw.get === 'function' ? raw.get() : raw
   let resources
 
   function attachListeners(state) {
