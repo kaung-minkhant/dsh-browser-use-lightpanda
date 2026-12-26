@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
 
     function SettingsPage({ store }) {
       const snapshot = React.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-      const [draft, setDraft] = React.useState(null);
+      const [draft, setDraft] = React.useState('');
       const [phase, setPhase] = React.useState('loading');
       const [message, setMessage] = React.useState('');
       const mounted = React.useRef(false);
@@ -41,14 +41,16 @@ window.__ModuleLoader__.load({
         return () => { mounted.current = false; };
       }, []);
 
-      const ready = snapshot.status === 'ready' && draft !== null;
-      const dirty = ready && draft.trim() !== (savedValue ?? '');
-      const disabled = !ready || snapshot.writable !== true;
-      const valid = ENDPOINT_PATTERN.test(draft ?? '');
+      // Keep the field focusable while the snapshot is still loading: an unset
+      // endpoint makes decode() return undefined, which leaves status stuck at
+      // 'loading'. Only disable when the namespace is genuinely unavailable.
+      const disabled = snapshot.status === 'unavailable';
+      const dirty = !disabled && draft.trim() !== (savedValue ?? '');
+      const valid = ENDPOINT_PATTERN.test(draft);
 
       const save = async (event) => {
         event.preventDefault();
-        if (!dirty || !valid || busy.current || snapshot.writable !== true) return;
+        if (!dirty || !valid || busy.current) return;
         busy.current = true;
         setPhase('saving');
         setMessage('');
