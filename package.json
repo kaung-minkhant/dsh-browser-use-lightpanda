@@ -1,15 +1,15 @@
 {
   "name": "@local/dsh-browser-use-lightpanda",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Browser use via Playwright MCP attached to a self-hosted Lightpanda instance (custom provider with --isolated attach).",
+  "description": "Browser use via playwright-core attached to a self-hosted Lightpanda instance (in-process, no MCP server).",
   "exports": { ".": "./index.js", "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
   "files": ["index.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
   "dependencies": {
     "@deepseek-ai/dsh-browser-use": "0.2.2-rc.5",
     "@deepseek-ai/dsh-experimental-browser-use-runtime": "0.2.2-rc.5",
-    "@playwright/mcp": "0.0.80"
+    "playwright-core": "1.63.0-alpha-2026-08-31"
   }
 }
