@@ -8,7 +8,6 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 import { SessionResources } from '@deepseek-ai/dsh-experimental-browser-use-runtime'
 import { BrowserUseProviderName } from '@deepseek-ai/dsh-browser-use/brand'
 
-const DEFAULT_ENDPOINT = 'http://10.43.218.223:9222'
 const MAX_CONSOLE = 200
 const MAX_NETWORK = 200
 
@@ -17,13 +16,12 @@ export const name = 'browser-use-lightpanda'
 export const inject = ['browserUse', 'agents', 'tools']
 
 export const Config = z.object({
-  endpoint: z.string().pattern(/^https?:\/\/[^\s/]+(:\d+)?$/u)
-    .description('Lightpanda CDP endpoint URL (host:port, no path).')
-    .default(DEFAULT_ENDPOINT),
+  endpoint: z.string().pattern(/^https?:\/\/[^\s/]+(:\d+)?$/u).optional()
+    .description('Lightpanda CDP endpoint URL (host:port, no path).'),
 })
 
 export function apply(ctx, config) {
-  const endpoint = config?.endpoint ?? DEFAULT_ENDPOINT
+  const endpoint = config?.endpoint
   let resources
 
   function attachListeners(state) {
@@ -50,6 +48,7 @@ export function apply(ctx, config) {
       label: 'browser-use-lightpanda',
       exclusive: false,
       async open(_agent, signal) {
+        if (!endpoint) throw new Error('Lightpanda endpoint is not configured; set it in Plugins → Browser use (Lightpanda).')
         const { chromium } = await import('playwright-core')
         const browser = await chromium.connectOverCDP(endpoint, { timeout: 10000 })
         let page

@@ -23,26 +23,26 @@ window.__ModuleLoader__.load({
       const [message, setMessage] = React.useState('');
       const mounted = React.useRef(false);
       const busy = React.useRef(false);
-      const lastValueRef = React.useRef(undefined);
+      const lastValueRef = React.useRef(Symbol('unset'));
 
       const savedValue = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value.endpoint === 'string'
         ? snapshot.value.endpoint : undefined;
 
       // Sync draft from the saved value whenever it changes externally.
       React.useEffect(() => {
-        if (savedValue !== undefined && savedValue !== lastValueRef.current) {
+        if (snapshot.status === 'ready' && savedValue !== lastValueRef.current) {
           lastValueRef.current = savedValue;
-          if (!busy.current) setDraft(savedValue);
+          if (!busy.current) setDraft(savedValue ?? '');
         }
-      }, [savedValue]);
+      }, [snapshot.status, savedValue]);
 
       React.useEffect(() => {
         mounted.current = true;
         return () => { mounted.current = false; };
       }, []);
 
-      const ready = snapshot.status === 'ready' && savedValue !== undefined && draft !== null;
-      const dirty = ready && draft.trim() !== savedValue;
+      const ready = snapshot.status === 'ready' && draft !== null;
+      const dirty = ready && draft.trim() !== (savedValue ?? '');
       const disabled = !ready || snapshot.writable !== true;
       const valid = ENDPOINT_PATTERN.test(draft ?? '');
 
