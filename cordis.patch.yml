@@ -1,8 +1,5 @@
 - insert:
     - id: browser-use
       name: '@deepseek-ai/dsh-browser-use'
-    - id: browser-use-playwright
-      name: '@deepseek-ai/dsh-experimental-browser-use-playwright-mcp'
-      config:
-        mode: attach
-        endpoint: http://10.43.218.223:9222
+    - id: browser-use-lightpanda
+      name: '@local/dsh-browser-use-lightpanda'

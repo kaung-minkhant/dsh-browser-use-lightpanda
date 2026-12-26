@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "浏览器使用（Lightpanda）",
-    "description": "通过连接到自托管 Lightpanda 实例（http://10.43.218.223:9222）的 Playwright MCP 为智能体提供浏览器工具。同一时间仅一个会话可以使用浏览器，且不支持截图。"
+    "description": "通过自定义 Playwright MCP 提供商（使用 --isolated 连接）连接到自托管 Lightpanda 实例（http://10.43.218.223:9222）为智能体提供浏览器工具。同一时间仅一个会话可以使用浏览器，且不支持截图。"
   }
 }
