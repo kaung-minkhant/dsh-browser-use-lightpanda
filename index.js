@@ -16,7 +16,7 @@ export const name = 'browser-use-lightpanda'
 export const inject = ['browserUse', 'agents', 'tools']
 
 export const Config = z.object({
-  endpoint: z.string().pattern(/^https?:\/\/[^\s/]+(:\d+)?$/u).optional()
+  endpoint: z.string().pattern(/^https?:\/\/[^\s/]+(:\d+)?$/u).required(false)
     .description('Lightpanda CDP endpoint URL (host:port, no path).'),
 })
 
