@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-browser-use-lightpanda",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "private": true,
   "type": "module",
   "description": "Browser use via playwright-core attached to a self-hosted Lightpanda instance (in-process, no MCP server).",
