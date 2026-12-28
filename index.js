@@ -43,6 +43,36 @@ export function apply(ctx, config) {
     state.page.on('close', () => { state.closed = true })
   }
 
+  function attachBrowserListener(state, browser) {
+    // A dropped CDP connection (e.g. Lightpanda restarted) must invalidate the
+    // cached state, otherwise withPage() would call newPage() on a dead
+    // Browser handle forever.
+    browser.on('disconnected', () => { state.closed = true })
+  }
+
+  // Open a fresh CDP connection and replace state.browser/state.page in place.
+  // SessionResources only calls open() once per agent activation, so this is
+  // the only way to recover from a dead connection without a DSH restart.
+  async function reconnect(state) {
+    await state.browser?.close().catch(() => {})
+    const { chromium } = await import('playwright-core')
+    const browser = await chromium.connectOverCDP(endpoint, { timeout: 10000 })
+    let page
+    try {
+      page = await browser.newPage()
+    } catch (error) {
+      await browser.close().catch(() => {})
+      throw error
+    }
+    state.browser = browser
+    state.page = page
+    state.closed = false
+    state.consoleMessages = []
+    state.networkRequests = []
+    attachListeners(state)
+    attachBrowserListener(state, browser)
+  }
+
   ctx.effect(function* () {
     yield ctx.browserUse.register(BrowserUseProviderName('browser-use-lightpanda'))
     resources = new SessionResources(ctx, {
@@ -66,13 +96,14 @@ export function apply(ctx, config) {
         }
         const state = { browser, page, consoleMessages: [], networkRequests: [], closed: false }
         attachListeners(state)
+        attachBrowserListener(state, browser)
         return {
           value: state,
           async close() {
             try {
               if (!state.closed) await state.page?.close()
             } catch { /* already closed */ }
-            await browser.close().catch(() => {})
+            await state.browser?.close().catch(() => {})
           },
         }
       },
@@ -85,9 +116,10 @@ export function apply(ctx, config) {
     return resources.run(exec.agent, exec.signal, async (state, signal) => {
       if (signal.aborted) throw signal.reason instanceof Error ? signal.reason : new Error('browser operation canceled')
       if (!state.page || state.closed) {
-        state.page = await state.browser.newPage()
-        state.closed = false
-        attachListeners(state)
+        // Reconnect from scratch: the cached Browser handle may be dead
+        // (e.g. Lightpanda restarted), in which case newPage() on it would
+        // fail with "Target page, context or browser has been closed" forever.
+        await reconnect(state)
       }
       return fn(state, signal)
     })
